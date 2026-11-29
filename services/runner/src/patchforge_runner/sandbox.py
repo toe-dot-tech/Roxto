@@ -48,6 +48,13 @@ def validate_patch(challenge_id: str, patch: str) -> tuple[str, ...]:
     return tuple(paths)
 
 
+def _kill_container(container_name: str) -> None:
+    try:
+        _kill_container(container_name)
+    except (subprocess.SubprocessError, OSError):
+        pass
+
+
 def _run_bounded(command: list[str], timeout: int, output_limit: int, container_name: str) -> dict[str, Any]:
     """Run Docker while bounding wall time and captured output."""
     try:
@@ -153,6 +160,7 @@ def evaluate(challenge_id: str, patch: str, source_root: str | Path) -> dict[str
         temp_root = Path(temp_dir)
         workspace = temp_root / "workspace"
         workspace.mkdir()
+        (workspace / "services").mkdir()
         shutil.copytree(
             evaluator_source,
             workspace / "services" / "evaluator",
