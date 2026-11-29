@@ -4,7 +4,7 @@
 
 PatchForge gives developers realistic bug-fix, feature, hardening, and refactoring tasks; a place to inspect task requirements; a patch-submission workflow; and technical discussion tied to each challenge.
 
-> **Current milestone:** challenge catalog, task workspace, patch intake, submission history, and challenge discussions are implemented. Candidate code execution and real test-suite evaluation are intentionally disabled until a separately isolated runner is built and reviewed.
+> **Current milestone:** challenge catalog, patch intake, submission history, challenge discussions, and a controlled isolated-runner preview are implemented. Only the `reject-boolean-schema-version` challenge currently has an execution profile.
 
 ## Developer experience
 
@@ -25,6 +25,7 @@ PatchForge gives developers realistic bug-fix, feature, hardening, and refactori
 | API | Next.js route handlers, Zod validation |
 | Persistence | SQLite via better-sqlite3 |
 | Evaluator contracts | Python 3.11+ |
+| Isolated runner | Python 3.11+, Docker Engine, fixed trusted profiles |
 | Shared contracts | Strict TypeScript |
 | CI | GitHub Actions |
 
@@ -43,6 +44,12 @@ Open http://localhost:3000. The challenge workspace currently lives on the `mile
 
 SQLite data is stored in `apps/web/data/patchforge.sqlite` when the web app runs locally. Configure `PATCHFORGE_DATA_DIR` or `PATCHFORGE_DB_PATH` to change the location.
 
+## Run the isolated test runner
+
+The runner is a separate service and must run on a dedicated runner host, not in the Next.js process or on the public web host. Follow [the runner deployment guide](services/runner/README.md) and [the execution threat model](docs/security/threat-model.md). Configure `PATCHFORGE_RUNNER_URL` and `PATCHFORGE_RUNNER_TOKEN` on the web API to enable the **Run tests** action. Without those variables, patch intake continues to work and execution returns a clear unavailable response.
+
+The current runner preview supports one Python challenge. It uses a prebuilt, fixed image, trusted verifier tests, no network, read-only mounts, non-root execution, and resource limits. Docker shares the host kernel; do not treat this as a complete hostile-code boundary or expose the runner publicly.
+
 ## API
 
 - `GET /api/challenges?q=&language=&difficulty=` — searchable challenge catalog
@@ -58,7 +65,7 @@ Patch intake is **not code execution** and its checks do not establish correctne
 
 The current discussion and submission endpoints are an unauthenticated development MVP. Before a public multi-user deployment, implement authentication, authorization, rate limiting, abuse controls, CSRF/origin protections, moderation, managed database migrations, backups, and retention policies.
 
-Before enabling arbitrary code execution, implement a separately deployed disposable sandbox/worker with non-root isolation, read-only base filesystems, strict CPU/memory/process/time/output limits, default-deny networking, no ambient credentials, adversarial tests, and independent security review. Never run untrusted submissions inside the Next.js API process.
+The isolated runner is a controlled preview, not production-grade hostile-code containment. It must be deployed on a dedicated disposable VM and must never share the web/API host or production credentials. A microVM or equivalent hardened isolation layer, durable queue, image digest pinning, adversarial testing, and independent security review are release blockers before accepting arbitrary public submissions.
 
 ## Audit integrity
 
