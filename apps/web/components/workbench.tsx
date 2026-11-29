@@ -15,7 +15,7 @@ const initialCode = `diff --git a/services/evaluator/src/patchforge_evaluator/sc
 index 300dd6e..8a2b1f0 100644
 --- a/services/evaluator/src/patchforge_evaluator/scoring.py
 +++ b/services/evaluator/src/patchforge_evaluator/scoring.py
-@@ -38,7 +38,7 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
+@@ -52,7 +52,7 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
          if item.status == "passed":
              passed += 1
 -            earned += item.weight
@@ -40,7 +40,7 @@ export default function Workbench() {
   const [difficulty, setDifficulty] = useState("All levels");
   const [activeTab, setActiveTab] = useState<"overview" | "workspace" | "discussion">("overview");
   const [patch, setPatch] = useState(initialCode);
-  const [submissionTitle, setSubmissionTitle] = useState("Preserve insertion order in deduplication");
+  const [submissionTitle, setSubmissionTitle] = useState("Apply fractional scores in weighted evaluation");
   const [author, setAuthor] = useState("Guest engineer");
   const [commentDraft, setCommentDraft] = useState("");
   const [notice, setNotice] = useState("");
