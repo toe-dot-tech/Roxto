@@ -1,0 +1,13 @@
+{
+  "name": "patchforge",
+  "private": true,
+  "version": "0.2.0",
+  "workspaces": ["apps/web"],
+  "scripts": {
+    "dev": "npm run dev --workspace @patchforge/web",
+    "build": "npm run build --workspace @patchforge/web",
+    "lint": "npm run lint --workspace @patchforge/web",
+    "typecheck": "npm run typecheck --workspace @patchforge/web"
+  },
+  "engines": { "node": ">=20.9" }
+}

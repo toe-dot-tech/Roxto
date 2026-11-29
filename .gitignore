@@ -20,3 +20,9 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# PatchForge local database and runtime files
+apps/web/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

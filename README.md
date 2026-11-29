@@ -1,37 +1,72 @@
 # PatchForge
 
-**Reproducible software-engineering challenges, patch verification, and evaluation.**
+**A reproducible software-engineering workbench for code challenges, patch review, and evaluation.**
 
-PatchForge is an open-source engineering workbench for creating realistic code tasks, reproducing defects, submitting patches, and evaluating solutions with deterministic tests and resource-aware execution.
+PatchForge gives developers realistic bug-fix, feature, hardening, and refactoring tasks; a place to inspect task requirements; a patch-submission workflow; and technical discussion tied to each challenge.
 
-> Status: early development. The first milestone establishes the product contract and safe local development workflow. Execution of untrusted submissions is deliberately disabled until the isolated runner is implemented and security-reviewed.
+> **Current milestone:** challenge catalog, task workspace, patch intake, submission history, and challenge discussions are implemented. Candidate code execution and real test-suite evaluation are intentionally disabled until a separately isolated runner is built and reviewed.
 
-## Product goals
+## Developer experience
 
-- Model bug-fix, feature, refactoring, and performance tasks as versioned challenge specifications.
-- Run deterministic verification against pinned fixtures and explicit resource budgets.
-- Preserve submission, evaluation, and benchmark provenance.
-- Compare human- and AI-produced patches without trusting self-reported results.
-- Make every result inspectable: inputs, environment, test output, timings, and verifier version.
+- Search and filter engineering challenges by language and difficulty.
+- Read task context, acceptance guidance, and clone instructions.
+- Copy a Git clone command and work in the repository locally.
+- Paste a unified Git diff into the patch workspace.
+- Receive bounded intake checks for patch size, diff headers, obvious unsafe paths, and text payloads.
+- Inspect submission history and individual intake reports.
+- Discuss implementation approaches with other developers.
 
-## Architecture
+## Stack
 
-| Package | Responsibility |
+| Area | Technology |
 | --- | --- |
-| `apps/web` | Next.js engineering workspace and challenge explorer |
-| `apps/api` | TypeScript HTTP API and orchestration |
-| `services/evaluator` | Python evaluation contracts and deterministic scoring |
-| `packages/contracts` | Shared schemas and API contracts |
-| `packages/challenge-kit` | Challenge authoring and validation |
-| `infra` | Local development and deployment configuration |
+| Web | Next.js 15, React 19, TypeScript |
+| UI | Tailwind CSS, responsive custom component system |
+| API | Next.js route handlers, Zod validation |
+| Persistence | SQLite via better-sqlite3 |
+| Evaluator contracts | Python 3.11+ |
+| Shared contracts | Strict TypeScript |
+| CI | GitHub Actions |
 
-## Safety model
+## Run locally
 
-PatchForge must never execute untrusted code in the API process. The evaluator initially supports metadata validation and fixture-based checks only. A future execution worker must use a disposable sandbox, non-root identity, read-only base filesystem, bounded CPU/memory/time, no ambient credentials, restricted networking, and explicit cleanup. Do not expose a public submission endpoint that executes arbitrary code until those controls are implemented and tested.
+Requirements: Node.js 20.9+ and npm 10+.
 
-## Development
+```bash
+git clone --branch milestone/developer-workspace --single-branch https://github.com/toe-dot-tech/Roxto.git
+cd Roxto
+npm install
+npm run dev
+```
 
-The initial milestone is being built in small, reviewable increments. See [docs/architecture/overview.md](docs/architecture/overview.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
+Open http://localhost:3000. The challenge workspace currently lives on the `milestone/developer-workspace` branch while its draft pull request is under review.
+
+SQLite data is stored in `apps/web/data/patchforge.sqlite` when the web app runs locally. Configure `PATCHFORGE_DATA_DIR` or `PATCHFORGE_DB_PATH` to change the location.
+
+## API
+
+- `GET /api/challenges?q=&language=&difficulty=` — searchable challenge catalog
+- `GET /api/challenges/:id` — challenge detail and recent submissions
+- `POST /api/challenges/:id/submissions` — accept a bounded unified diff
+- `GET /api/submissions/:id` — inspect a submission and intake report
+- `GET /api/challenges/:id/discussion` — list challenge comments
+- `POST /api/challenges/:id/discussion` — add a challenge comment
+
+## Important execution and deployment limitations
+
+Patch intake is **not code execution** and its checks do not establish correctness. No submitted source is executed and no candidate test suite is run in this milestone.
+
+The current discussion and submission endpoints are an unauthenticated development MVP. Before a public multi-user deployment, implement authentication, authorization, rate limiting, abuse controls, CSRF/origin protections, moderation, managed database migrations, backups, and retention policies.
+
+Before enabling arbitrary code execution, implement a separately deployed disposable sandbox/worker with non-root isolation, read-only base filesystems, strict CPU/memory/process/time/output limits, default-deny networking, no ambient credentials, adversarial tests, and independent security review. Never run untrusted submissions inside the Next.js API process.
+
+## Audit integrity
+
+The repository includes `scripts/audit_repository.py` to inventory tracked source candidates and their Git first-add attribution. Its count is a candidate inventory, not proof of authorship. Generated files, vendored dependencies, boilerplate, copied code, and third-party code must be manually excluded before making any originality claim. See [the audit roadmap](docs/roadmap.md).
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [the architecture overview](docs/architecture/overview.md).
 
 ## License
 
