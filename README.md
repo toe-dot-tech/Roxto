@@ -33,11 +33,13 @@ PatchForge gives developers realistic bug-fix, feature, hardening, and refactori
 Requirements: Node.js 20.9+ and npm 10+.
 
 ```bash
+git clone --branch milestone/developer-workspace --single-branch https://github.com/toe-dot-tech/Roxto.git
+cd Roxto
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The challenge workspace currently lives on the `milestone/developer-workspace` branch while its draft pull request is under review.
 
 SQLite data is stored in `apps/web/data/patchforge.sqlite` when the web app runs locally. Configure `PATCHFORGE_DATA_DIR` or `PATCHFORGE_DB_PATH` to change the location.
 
