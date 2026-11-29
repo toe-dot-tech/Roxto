@@ -34,13 +34,13 @@ PatchForge gives developers realistic bug-fix, feature, hardening, and refactori
 Requirements: Node.js 20.9+ and npm 10+.
 
 ```bash
-git clone --branch milestone/developer-workspace --single-branch https://github.com/toe-dot-tech/Roxto.git
+git clone --branch milestone/isolated-execution --single-branch https://github.com/toe-dot-tech/Roxto.git
 cd Roxto
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The challenge workspace currently lives on the `milestone/developer-workspace` branch while its draft pull request is under review.
+Open http://localhost:3000. The challenge workspace currently lives on the `milestone/isolated-execution` branch while its draft pull request is under review.
 
 SQLite data is stored in `apps/web/data/patchforge.sqlite` when the web app runs locally. Configure `PATCHFORGE_DATA_DIR` or `PATCHFORGE_DB_PATH` to change the location.
 
@@ -55,13 +55,14 @@ The current runner preview supports one Python challenge. It uses a prebuilt, fi
 - `GET /api/challenges?q=&language=&difficulty=` — searchable challenge catalog
 - `GET /api/challenges/:id` — challenge detail and recent submissions
 - `POST /api/challenges/:id/submissions` — accept a bounded unified diff
-- `GET /api/submissions/:id` — inspect a submission and intake report
+- `GET /api/submissions/:id` — inspect a submission, intake report, and latest execution result
+- `POST /api/submissions/:id/evaluate` — run the submitted patch through its trusted isolated challenge profile
 - `GET /api/challenges/:id/discussion` — list challenge comments
 - `POST /api/challenges/:id/discussion` — add a challenge comment
 
 ## Important execution and deployment limitations
 
-Patch intake is **not code execution** and its checks do not establish correctness. No submitted source is executed and no candidate test suite is run in this milestone.
+Patch intake checks do not establish correctness. When the isolated runner is configured, a separate **Run tests** action sends the stored patch to the runner service; the web/API process never executes candidate code. Only the single challenge profile documented in the runner guide is currently executable.
 
 The current discussion and submission endpoints are an unauthenticated development MVP. Before a public multi-user deployment, implement authentication, authorization, rate limiting, abuse controls, CSRF/origin protections, moderation, managed database migrations, backups, and retention policies.
 
