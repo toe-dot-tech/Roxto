@@ -1,6 +1,9 @@
+import sys
 import unittest
 from datetime import date
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from audit_review import classify_inventory
 
 
@@ -30,9 +33,7 @@ class AuditReviewTests(unittest.TestCase):
         self.assertEqual(result["unreviewed_count"], 3)
 
     def test_changed_file_invalidates_review(self):
-        review = {
-            "src/owned.py": {"sha256": "old-hash", "decision": "include", "evidence": "Reviewed."}
-        }
+        review = {"src/owned.py": {"sha256": "old-hash", "decision": "include", "evidence": "Reviewed."}}
         result = classify_inventory(self.files[:1], review, self.hashes, date(2025, 12, 31))
         self.assertEqual(result["stale_review_paths"], ["src/owned.py"])
         self.assertEqual(result["qualifying_original_files"], 0)
