@@ -68,7 +68,7 @@ jobs:
         working-directory: services/runner
         run: pytest
       - name: Build isolated Python test image
-        run: docker build -t patchforge/python-runner:0.1.0 -f images/python/Dockerfile services/runner
+        run: docker build -t patchforge/python-runner:0.1.0 -f services/runner/images/python/Dockerfile services/runner
       - name: Run end-to-end sandbox test
         working-directory: services/runner
         env:
