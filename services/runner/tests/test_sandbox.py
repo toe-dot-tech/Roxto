@@ -16,8 +16,8 @@ index 1234567..abcdef0 100644
 --- a/services/evaluator/src/patchforge_evaluator/manifest.py
 +++ b/services/evaluator/src/patchforge_evaluator/manifest.py
 @@ -1 +1 @@
--if data[\\"schemaVersion\\"] != 1:
-+if isinstance(data[\\"schemaVersion\\"], bool) or data[\\"schemaVersion\\"] != 1:
+-if data["schemaVersion"] != 1:
++if isinstance(data["schemaVersion"], bool) or data["schemaVersion"] != 1:
 """
 
 
