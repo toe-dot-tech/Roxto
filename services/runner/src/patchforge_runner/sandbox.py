@@ -34,7 +34,7 @@ def validate_patch(challenge_id: str, patch: str) -> tuple[str, ...]:
         raise RunnerError("Patch must be valid UTF-8 text.") from exc
     if patch_size > MAX_PATCH_BYTES:
         raise RunnerError("Patch exceeds the 64 KB execution limit.")
-    if "\\x00" in patch or "GIT binary patch" in patch or "Binary files " in patch:
+    if "\x00" in patch or "GIT binary patch" in patch or "Binary files " in patch:
         raise RunnerError("Binary patch payloads are not accepted.")
 
     paths: list[str] = []
