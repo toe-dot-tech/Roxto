@@ -2,24 +2,24 @@ import type { Challenge } from "./types";
 
 export const seedChallenges: Challenge[] = [
   {
-    id: "fractional-evaluation-scoring",
-    title: "Make weighted scoring honor partial credit",
-    summary: "Correct the evaluator so fractional check scores affect the final result.",
-    description: "The evaluator accepts a score between zero and one for each check, but weighted aggregation must preserve that partial credit. Add edge-case coverage and keep required-check acceptance semantics explicit.",
+    id: "reject-boolean-schema-version",
+    title: "Reject boolean challenge schema versions",
+    summary: "Close a Python type-coercion edge case that lets true pass as schema version 1.",
+    description: "Python treats bool as a subclass of int, and True compares equal to 1. The current manifest validator therefore accepts a boolean schemaVersion even though the contract requires the integer version 1. Add a regression test and reject booleans explicitly without weakening normal integer validation.",
     language: "Python",
     difficulty: "intermediate",
     category: "Bug fix",
-    estimatedMinutes: 45,
-    tags: ["Python", "Testing", "Algorithms", "Evaluation"],
-    starterPath: "services/evaluator",
+    estimatedMinutes: 35,
+    tags: ["Python", "Validation", "Edge Cases", "Testing"],
+    starterPath: "services/evaluator/src/patchforge_evaluator/manifest.py",
     cloneUrl: "https://github.com/toe-dot-tech/Roxto.git",
     instructions: [
-      "Clone the repository and switch to the default branch.",
-      "Open services/evaluator and install the test extra with pip install -e '.[test]'.",
-      "Inspect scoring.py and the existing tests before changing behavior.",
-      "Implement weighted partial credit without allowing failed required checks to pass.",
-      "Add tests for fractional scores, invalid values, and required-check behavior.",
-      "Run pytest and include the resulting unified diff in your submission."
+      "Clone the repository and inspect manifest.py and test_manifest.py.",
+      "Add a regression test showing that schemaVersion=True must be rejected.",
+      "Keep schemaVersion=1 valid and reject booleans explicitly.",
+      "Use a precise ManifestError message for an invalid schema version.",
+      "Run pytest from services/evaluator after installing the test extra.",
+      "Submit a unified diff and explain the Python bool/int relationship."
     ],
     createdAt: "2026-11-29T00:00:00.000Z"
   },
