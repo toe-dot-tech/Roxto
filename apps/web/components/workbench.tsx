@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2,
-  ChevronDown, CircleHelp, Clock3, Code2, Copy, ExternalLink, FileCode2,
-  Filter, GitBranch, Github, MessageSquare, Play, Plus, Search, Send,
+  ArrowDownToLine, ArrowRight, ArrowUpRight, Check, CheckCircle2,
+  CircleHelp, Clock3, Code2, Copy, ExternalLink, FileCode2,
+  Filter, GitBranch, Github, MessageSquare, Search, Send,
   ShieldCheck, Sparkles, Terminal, X
 } from "lucide-react";
 import type { Challenge, DiscussionComment, Submission } from "@/lib/types";
@@ -49,6 +49,7 @@ export default function Workbench() {
   const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
 
   const selected = challenges.find((challenge) => challenge.id === selectedId) ?? challenges[0];
+  const selectedChallengeId = selected?.id;
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -68,16 +69,16 @@ export default function Workbench() {
   }, [query, language, difficulty]);
 
   useEffect(() => {
-    if (!selected) return;
-    fetch(`/api/challenges/${selected.id}`)
+    if (!selectedChallengeId) return;
+    fetch(`/api/challenges/${selectedChallengeId}`)
       .then((response) => response.json())
       .then((data: { submissions?: SubmissionSummary[] }) => setSubmissions(data.submissions ?? []))
       .catch(() => setSubmissions([]));
-    fetch(`/api/challenges/${selected.id}/discussion`)
+    fetch(`/api/challenges/${selectedChallengeId}/discussion`)
       .then((response) => response.json())
       .then((data: { comments?: DiscussionComment[] }) => setComments(data.comments ?? []))
       .catch(() => setComments([]));
-  }, [selected?.id]);
+  }, [selectedChallengeId]);
 
   const stats = useMemo(() => ({
     challenges: challenges.length,
