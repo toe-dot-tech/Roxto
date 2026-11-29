@@ -50,7 +50,7 @@ def validate_patch(challenge_id: str, patch: str) -> tuple[str, ...]:
 
 def _kill_container(container_name: str) -> None:
     try:
-        _kill_container(container_name)
+        subprocess.run(["docker", "kill", container_name], capture_output=True, timeout=3, check=False)
     except (subprocess.SubprocessError, OSError):
         pass
 
