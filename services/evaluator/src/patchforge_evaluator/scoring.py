@@ -13,7 +13,7 @@ class CheckResult:
     weight: float
     required: bool
     status: Status
-    score: float = 0.0
+    score: float = 1.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,8 +51,9 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
         total_weight += item.weight
         if item.status == "passed":
             passed += 1
-            earned += item.weight
+            earned += item.weight * item.score
         elif item.status == "failed":
+            earned += item.weight * item.score
             if item.required:
                 required_failed = True
         elif item.status in {"skipped", "error"}:
