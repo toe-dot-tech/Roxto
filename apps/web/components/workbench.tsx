@@ -223,7 +223,7 @@ export default function Workbench() {
                   </div>
                   <div className="panel-section">
                     <div className="panel-title"><span className="panel-icon"><Terminal size={17} /></span><div><h3>Get started</h3><p>Clone the codebase and reproduce the task locally.</p></div></div>
-                    <div className="clone-command"><code>git clone {selected.cloneUrl}</code><button onClick={() => copyText(`git clone ${selected.cloneUrl}`)} aria-label="Copy clone command"><Copy size={15} /></button></div>
+                    <div className="clone-command"><code>git clone {selected.cloneUrl}</code><button onClick={() => copyText(`git clone --branch milestone/developer-workspace --single-branch ${selected.cloneUrl}`)} aria-label="Copy clone command"><Copy size={15} /></button></div>
                     <div className="instruction-list">{selected.instructions.map((instruction, index) => <div className="instruction" key={instruction}><span>{String(index + 1).padStart(2, "0")}</span><p>{instruction}</p></div>)}</div>
                   </div>
                   <div className="panel-section deliverable">
