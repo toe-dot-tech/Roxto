@@ -56,7 +56,7 @@ def test_rejects_oversized_patch() -> None:
 
 def test_docker_command_has_isolation_flags(tmp_path: Path) -> None:
     profile = PROFILES["reject-boolean-schema-version"]
-    command = _docker_command(profile, tmp_path / "workspace", tmp_path / "verifier")
+    command = _docker_command(profile, tmp_path / "workspace", tmp_path / "verifier", "patchforge-eval-test")
     assert ["--network", "none"] == command[command.index("--network"):command.index("--network") + 2]
     assert "--read-only" in command
     assert "--cap-drop" in command and "ALL" in command
@@ -64,3 +64,4 @@ def test_docker_command_has_isolation_flags(tmp_path: Path) -> None:
     assert "--memory" in command
     assert "--cpus" in command
     assert "--pull=never" in command
+    assert ["--name", "patchforge-eval-test"] == command[command.index("--name"):command.index("--name") + 2]
