@@ -40,3 +40,16 @@ def test_boolean_schema_version_is_rejected() -> None:
 
 def test_integer_schema_version_one_remains_valid() -> None:
     assert validate_manifest(valid_manifest())["schemaVersion"] == 1
+
+def test_float_schema_version_is_rejected() -> None:
+    manifest = valid_manifest()
+    manifest["schemaVersion"] = 1.0
+    with pytest.raises(ManifestError, match="schemaVersion must be 1"):
+        validate_manifest(manifest)
+
+
+def test_string_schema_version_is_rejected() -> None:
+    manifest = valid_manifest()
+    manifest["schemaVersion"] = "1"
+    with pytest.raises(ManifestError, match="schemaVersion must be 1"):
+        validate_manifest(manifest)
