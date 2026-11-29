@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from uuid import uuid4
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -47,7 +48,7 @@ def validate_patch(challenge_id: str, patch: str) -> tuple[str, ...]:
     return tuple(paths)
 
 
-def _run_bounded(command: list[str], timeout: int, output_limit: int) -> dict[str, Any]:
+def _run_bounded(command: list[str], timeout: int, output_limit: int, container_name: str) -> dict[str, Any]:
     """Run Docker while bounding wall time and captured output."""
     try:
         process = subprocess.Popen(
@@ -74,6 +75,7 @@ def _run_bounded(command: list[str], timeout: int, output_limit: int) -> dict[st
         if remaining <= 0 and process.poll() is None:
             failure = "timed_out"
             process.kill()
+            subprocess.run(["docker", "kill", container_name], capture_output=True, timeout=3, check=False)
         events = selector.select(max(0.01, min(0.1, remaining)) if remaining > 0 else 0.01)
         for key, _ in events:
             try:
@@ -89,6 +91,7 @@ def _run_bounded(command: list[str], timeout: int, output_limit: int) -> dict[st
                 failure = "output_limit_exceeded"
                 if process.poll() is None:
                     process.kill()
+                subprocess.run(["docker", "kill", container_name], capture_output=True, timeout=3, check=False)
             else:
                 output.extend(chunk)
         if process.poll() is not None and not events:
@@ -108,9 +111,10 @@ def _docker_command(
     profile: ChallengeProfile,
     workspace: Path,
     verifier: Path,
+    container_name: str,
 ) -> list[str]:
     return [
-        "docker", "run", "--rm", "--pull=never", "--init",
+        "docker", "run", "--rm", "--pull=never", "--init", "--name", container_name,
         "--network", "none",
         "--read-only",
         "--cap-drop", "ALL",
@@ -183,10 +187,12 @@ def evaluate(challenge_id: str, patch: str, source_root: str | Path) -> dict[str
         if applied.returncode != 0:
             raise RunnerError("Patch application failed: " + applied.stderr[:1000])
 
+        container_name = f"patchforge-eval-{uuid4().hex}"
         result = _run_bounded(
-            _docker_command(profile, workspace, verifier),
+            _docker_command(profile, workspace, verifier, container_name),
             timeout=profile.timeout_seconds + 5,
             output_limit=profile.output_limit_bytes,
+            container_name=container_name,
         )
         result.update({
             "challengeId": challenge_id,
