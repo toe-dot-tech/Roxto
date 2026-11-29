@@ -42,3 +42,22 @@ export interface Submission {
   checks: IntakeCheck[];
   createdAt: string;
 }
+
+export interface EvaluationReport {
+  id: string;
+  submissionId: string;
+  challengeId: string;
+  status: "passed" | "failed" | "timed_out" | "output_limit_exceeded" | "error";
+  exitCode: number | null;
+  output: string;
+  checkedPaths: string[];
+  limits: {
+    timeoutSeconds: number;
+    memoryMegabytes: number;
+    cpuCount: number;
+    pids: number;
+    outputBytes: number;
+    network: "disabled";
+  };
+  createdAt: string;
+}
