@@ -35,7 +35,7 @@ export default function Workbench() {
   const [difficulty, setDifficulty] = useState("All levels");
   const [activeTab, setActiveTab] = useState<"overview" | "workspace" | "discussion">("overview");
   const [patch, setPatch] = useState(initialCode);
-  const [submissionTitle, setSubmissionTitle] = useState("Apply fractional scores in weighted evaluation");
+  const [submissionTitle, setSubmissionTitle] = useState("Reject boolean challenge schema versions");
   const [author, setAuthor] = useState("Guest engineer");
   const [commentDraft, setCommentDraft] = useState("");
   const [notice, setNotice] = useState("");
