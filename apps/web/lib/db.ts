@@ -51,7 +51,17 @@ db.exec(`
     created_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS evaluations (
+    id TEXT PRIMARY KEY,
+    submission_id TEXT NOT NULL REFERENCES submissions(id),
+    challenge_id TEXT NOT NULL REFERENCES challenges(id),
+    status TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_submissions_challenge ON submissions(challenge_id, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_evaluations_submission ON evaluations(submission_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_comments_challenge ON comments(challenge_id, created_at ASC);
 `);
 
