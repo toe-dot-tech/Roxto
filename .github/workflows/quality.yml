@@ -75,3 +75,18 @@ jobs:
           PATCHFORGE_RUNNER_INTEGRATION: "1"
           PATCHFORGE_SOURCE_ROOT: ${{ github.workspace }}
         run: pytest tests/test_integration.py
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test evidence-based source audit
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Verify audit tools produce an unreviewed inventory
+        run: |
+          python scripts/audit_repository.py --json > /tmp/roxto-inventory.json
+          python scripts/audit_review.py --inventory /tmp/roxto-inventory.json --write-template /tmp/roxto-review.json
+          python -c "import json; r=json.load(open('/tmp/roxto-review.json')); assert r and all(v['decision']=='unreviewed' for v in r.values())"
