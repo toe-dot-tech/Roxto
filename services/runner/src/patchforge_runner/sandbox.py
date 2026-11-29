@@ -28,9 +28,13 @@ def validate_patch(challenge_id: str, patch: str) -> tuple[str, ...]:
         raise RunnerError("This challenge does not have an execution profile.")
     if not isinstance(patch, str) or not patch.strip():
         raise RunnerError("Patch must be a non-empty unified diff.")
-    if len(patch.encode("utf-8")) > MAX_PATCH_BYTES:
+    try:
+        patch_size = len(patch.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise RunnerError("Patch must be valid UTF-8 text.") from exc
+    if patch_size > MAX_PATCH_BYTES:
         raise RunnerError("Patch exceeds the 64 KB execution limit.")
-    if "\x00" in patch:
+    if "\\x00" in patch or "GIT binary patch" in patch or "Binary files " in patch:
         raise RunnerError("Binary patch payloads are not accepted.")
 
     paths: list[str] = []
