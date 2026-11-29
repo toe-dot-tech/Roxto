@@ -15,7 +15,7 @@ const initialCode = `diff --git a/services/evaluator/src/patchforge_evaluator/sc
 index 300dd6e..8a2b1f0 100644
 --- a/services/evaluator/src/patchforge_evaluator/scoring.py
 +++ b/services/evaluator/src/patchforge_evaluator/scoring.py
-@@ -52,7 +52,7 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
+@@ -52,7 +52,8 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
          if item.status == "passed":
              passed += 1
 -            earned += item.weight
