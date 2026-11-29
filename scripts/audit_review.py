@@ -45,7 +45,7 @@ def classify_inventory(
         if not decision or decision.get("decision") == "unreviewed":
             unreviewed.append(path)
             continue
-        if decision.get("sha256") != hashes.get(path):
+        if not hashes.get(path) or decision.get("sha256") != hashes.get(path):
             stale.append(path)
             continue
 
