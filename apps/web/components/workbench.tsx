@@ -11,20 +11,19 @@ import type { Challenge, DiscussionComment, Submission } from "@/lib/types";
 
 type SubmissionSummary = Pick<Submission, "id" | "author" | "title" | "status" | "checks" | "createdAt">;
 
-const initialCode = `diff --git a/src/solution.py b/src/solution.py
-index 12ab345..67cd890 100644
---- a/src/solution.py
-+++ b/src/solution.py
-@@ -1,5 +1,8 @@
- def deduplicate(items):
--    return list(set(items))
-+    seen = set()
-+    result = []
-+    for item in items:
-+        if item not in seen:
-+            seen.add(item)
-+            result.append(item)
-+    return result
+const initialCode = `diff --git a/services/evaluator/src/patchforge_evaluator/scoring.py b/services/evaluator/src/patchforge_evaluator/scoring.py
+index 300dd6e..8a2b1f0 100644
+--- a/services/evaluator/src/patchforge_evaluator/scoring.py
++++ b/services/evaluator/src/patchforge_evaluator/scoring.py
+@@ -38,7 +38,7 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
+         if item.status == "passed":
+             passed += 1
+-            earned += item.weight
++            earned += item.weight * item.score
+         elif item.status == "failed":
++            earned += item.weight * item.score
+             if item.required:
+                 required_failed = True
 `;
 
 function initials(name: string) {
