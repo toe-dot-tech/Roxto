@@ -11,7 +11,8 @@ The trusted profile registry currently enables only `reject-boolean-schema-versi
 Run this on the dedicated runner host and pre-load the image before starting the service:
 
 ```bash
-docker build -t patchforge/python-runner:0.1.0 -f services/runner/images/python/Dockerfile .
+cd services/runner
+docker build -t patchforge/python-runner:0.1.0 -f images/python/Dockerfile .
 ```
 
 The runner uses `--pull=never`; it will not fetch images while evaluating untrusted submissions.
