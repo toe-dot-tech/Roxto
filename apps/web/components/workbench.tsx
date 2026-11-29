@@ -11,19 +11,14 @@ import type { Challenge, DiscussionComment, Submission } from "@/lib/types";
 
 type SubmissionSummary = Pick<Submission, "id" | "author" | "title" | "status" | "checks" | "createdAt">;
 
-const initialCode = `diff --git a/services/evaluator/src/patchforge_evaluator/scoring.py b/services/evaluator/src/patchforge_evaluator/scoring.py
-index 300dd6e..8a2b1f0 100644
---- a/services/evaluator/src/patchforge_evaluator/scoring.py
-+++ b/services/evaluator/src/patchforge_evaluator/scoring.py
-@@ -52,7 +52,8 @@ def calculate_score(results: Iterable[CheckResult]) -> ScoreResult:
-         if item.status == "passed":
-             passed += 1
--            earned += item.weight
-+            earned += item.weight * item.score
-         elif item.status == "failed":
-+            earned += item.weight * item.score
-             if item.required:
-                 required_failed = True
+const initialCode = `diff --git a/services/evaluator/src/patchforge_evaluator/manifest.py b/services/evaluator/src/patchforge_evaluator/manifest.py
+index 95756b7..d9c2f10 100644
+--- a/services/evaluator/src/patchforge_evaluator/manifest.py
++++ b/services/evaluator/src/patchforge_evaluator/manifest.py
+@@ -37,2 +37,2 @@ def validate_manifest(data: Any) -> dict[str, Any]:
+-    if data["schemaVersion"] != 1:
++    if isinstance(data["schemaVersion"], bool) or not isinstance(data["schemaVersion"], int) or data["schemaVersion"] != 1:
+         raise ManifestError("schemaVersion must be 1")
 `;
 
 function initials(name: string) {
