@@ -7,7 +7,7 @@ import {
   Filter, GitBranch, Github, MessageSquare, Search, Send,
   ShieldCheck, Sparkles, Terminal, X
 } from "lucide-react";
-import type { Challenge, DiscussionComment, Submission } from "@/lib/types";
+import type { Challenge, DiscussionComment, EvaluationReport, Submission } from "@/lib/types";
 
 type SubmissionSummary = Pick<Submission, "id" | "author" | "title" | "status" | "checks" | "createdAt">;
 
@@ -42,6 +42,8 @@ export default function Workbench() {
   const [busy, setBusy] = useState(false);
   const [showSubmit, setShowSubmit] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
+  const [evaluationReport, setEvaluationReport] = useState<EvaluationReport | null>(null);
+  const [runningEvaluation, setRunningEvaluation] = useState(false);
 
   const selected = challenges.find((challenge) => challenge.id === selectedId) ?? challenges[0];
   const selectedChallengeId = selected?.id;
@@ -96,12 +98,31 @@ export default function Workbench() {
       setNotice(data.notice);
       setSubmissions((current) => [data.submission, ...current]);
       setSelectedSubmission(data.submission);
+      setEvaluationReport(null);
       setShowSubmit(false);
       setActiveTab("workspace");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Submission failed.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function runTests() {
+    if (!selectedSubmission) return;
+    setRunningEvaluation(true);
+    setEvaluationReport(null);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/submissions/${selectedSubmission.id}/evaluate`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Evaluation could not be started.");
+      setEvaluationReport(data.evaluation);
+      setNotice(data.evaluation.status === "passed" ? "All configured tests passed in the isolated runner." : `Evaluation finished: ${data.evaluation.status}.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Evaluation could not be completed.");
+    } finally {
+      setRunningEvaluation(false);
     }
   }
 
@@ -187,7 +208,7 @@ export default function Workbench() {
             </div>
             <div className="challenge-list">
               {challenges.map((challenge) => (
-                <button key={challenge.id} className={`challenge-item ${selected?.id === challenge.id ? "selected" : ""}`} onClick={() => { setSelectedId(challenge.id); setActiveTab("overview"); setSelectedSubmission(null); }}>
+                <button key={challenge.id} className={`challenge-item ${selected?.id === challenge.id ? "selected" : ""}`} onClick={() => { setSelectedId(challenge.id); setActiveTab("overview"); setSelectedSubmission(null); setEvaluationReport(null); }}>
                   <div className="challenge-item-top"><span className="language-dot" data-language={challenge.language}>{challenge.language === "Python" ? "Py" : "TS"}</span><span className={`difficulty difficulty-${challenge.difficulty}`}>{challenge.difficulty}</span></div>
                   <strong>{challenge.title}</strong>
                   <p>{challenge.summary}</p>
@@ -223,7 +244,7 @@ export default function Workbench() {
                   </div>
                   <div className="panel-section">
                     <div className="panel-title"><span className="panel-icon"><Terminal size={17} /></span><div><h3>Get started</h3><p>Clone the codebase and reproduce the task locally.</p></div></div>
-                    <div className="clone-command"><code>git clone {selected.cloneUrl}</code><button onClick={() => copyText(`git clone --branch milestone/developer-workspace --single-branch ${selected.cloneUrl}`)} aria-label="Copy clone command"><Copy size={15} /></button></div>
+                    <div className="clone-command"><code>git clone {selected.cloneUrl}</code><button onClick={() => copyText(`git clone --branch milestone/isolated-execution --single-branch ${selected.cloneUrl}`)} aria-label="Copy clone command"><Copy size={15} /></button></div>
                     <div className="instruction-list">{selected.instructions.map((instruction, index) => <div className="instruction" key={instruction}><span>{String(index + 1).padStart(2, "0")}</span><p>{instruction}</p></div>)}</div>
                   </div>
                   <div className="panel-section deliverable">
@@ -241,8 +262,8 @@ export default function Workbench() {
                   <textarea className="code-editor" spellCheck={false} value={patch} onChange={(event) => setPatch(event.target.value)} aria-label="Unified diff editor" placeholder="Paste your git diff here..." />
                   <div className="editor-help"><CircleHelp size={14} /> Submit a unified diff. Intake checks validate its format and paths; they do not execute code or run your project&apos;s tests.</div>
                   <div className="submit-row"><div><strong>Ready to share your patch?</strong><small>You&apos;ll receive an intake report and a reviewable submission record.</small></div><button className="primary-button" onClick={() => setShowSubmit(true)}><Send size={15} /> Submit patch</button></div>
-                  {submissions.length > 0 && <div className="submission-history"><h3>Recent submissions</h3>{submissions.map((submission) => <button key={submission.id} className="submission-row" onClick={() => fetch(`/api/submissions/${submission.id}`).then((response) => response.json()).then((data) => setSelectedSubmission(data.submission))}><span className="submission-icon"><GitBranch size={15} /></span><span><strong>{submission.title}</strong><small>{submission.author} · {new Date(submission.createdAt).toLocaleString()}</small></span><span className={`submission-status ${submission.status}`}>{submission.status === "ready_for_review" ? "Ready for review" : "Needs changes"}</span><ArrowRight size={15} /></button>)}</div>}
-                  {selectedSubmission && <div className="report-card"><div className="report-heading"><div><span className="section-kicker">INTAKE REPORT</span><h3>{selectedSubmission.title}</h3></div><button className="icon-button" onClick={() => setSelectedSubmission(null)} aria-label="Close report"><X size={16} /></button></div><div className="check-list">{selectedSubmission.checks.map((check) => <div className="check-row" key={check.id}><span className={check.status === "passed" ? "check-pass" : "check-fail"}>{check.status === "passed" ? <Check size={14} /> : <X size={14} />}</span><div><strong>{check.label}</strong><small>{check.detail}</small></div></div>)}</div><div className="execution-note"><ShieldCheck size={16} /> No candidate code was executed. These are intake checks, not correctness tests.</div></div>}
+                  {submissions.length > 0 && <div className="submission-history"><h3>Recent submissions</h3>{submissions.map((submission) => <button key={submission.id} className="submission-row" onClick={() => fetch(`/api/submissions/${submission.id}`).then((response) => response.json()).then((data) => { setSelectedSubmission(data.submission); setEvaluationReport(data.evaluation ?? null); })}><span className="submission-icon"><GitBranch size={15} /></span><span><strong>{submission.title}</strong><small>{submission.author} · {new Date(submission.createdAt).toLocaleString()}</small></span><span className={`submission-status ${submission.status}`}>{submission.status === "ready_for_review" ? "Ready for review" : "Needs changes"}</span><ArrowRight size={15} /></button>)}</div>}
+                  {selectedSubmission && <div className="report-card"><div className="report-heading"><div><span className="section-kicker">INTAKE REPORT</span><h3>{selectedSubmission.title}</h3></div><button className="icon-button" onClick={() => { setSelectedSubmission(null); setEvaluationReport(null); }} aria-label="Close report"><X size={16} /></button></div><div className="check-list">{selectedSubmission.checks.map((check) => <div className="check-row" key={check.id}><span className={check.status === "passed" ? "check-pass" : "check-fail"}>{check.status === "passed" ? <Check size={14} /> : <X size={14} />}</span><div><strong>{check.label}</strong><small>{check.detail}</small></div></div>)}</div><div className="execution-actions">{selectedSubmission.challengeId === "reject-boolean-schema-version" ? <button className="primary-button" onClick={runTests} disabled={runningEvaluation}><Terminal size={15} /> {runningEvaluation ? "Running isolated tests..." : "Run tests"}</button> : <span className="execution-note"><ShieldCheck size={16} /> An isolated execution profile has not been configured for this challenge yet.</span>}</div>{evaluationReport && <div className={`evaluation-result evaluation-${evaluationReport.status}`}><div className="evaluation-result-heading"><strong>Execution: {evaluationReport.status.replaceAll("_", " ")}</strong><small>{evaluationReport.createdAt ? new Date(evaluationReport.createdAt).toLocaleString() : ""}</small></div><pre>{evaluationReport.output || "No test output was produced."}</pre><small className="evaluation-limits">Network disabled · {evaluationReport.limits.timeoutSeconds}s timeout · {evaluationReport.limits.memoryMegabytes} MB memory · {evaluationReport.limits.pids} process limit</small></div>}<div className="execution-note"><ShieldCheck size={16} /> Patch intake and test execution are separate. Tests run on a dedicated runner service, not inside the web/API process.</div></div>}
                 </div>
               )}
 

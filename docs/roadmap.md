@@ -5,8 +5,8 @@
 - [x] Product charter and safety boundary
 - [x] Challenge manifest contract
 - [x] Deterministic score aggregation contract
-- [ ] CI and package-level test automation
-- [ ] Persistent storage and migrations
+- [x] CI and package-level test automation
+- [x] Persistent storage and migrations
 
 ## Milestone 1 — inspectable challenge workflow
 
@@ -16,13 +16,18 @@
 - [ ] Evaluation state machine and audit trail
 - [ ] Web challenge explorer and submission review
 
-## Milestone 2 — isolated execution
+## Milestone 2 — isolated execution preview
 
-- [ ] Threat model and sandbox design review
-- [ ] Disposable runner with strict resource limits
-- [ ] Network isolation and artifact limits
-- [ ] Adversarial isolation test suite
-- [ ] Reproducible runner images
+- [x] Initial threat model and sandbox design
+- [x] Separate Docker-backed runner service with fixed challenge profiles
+- [x] CPU, memory, PID, wall-time, output, and file limits
+- [x] Network-disabled execution and read-only mounts
+- [x] Baseline plus hidden verifier tests for one Python challenge
+- [x] Runner unit and end-to-end CI checks
+- [ ] Durable queue, cancellation, retries, and idempotency
+- [ ] Image digest pinning and signed provenance
+- [ ] MicroVM isolation and independent security review
+- [ ] Expand execution profiles across supported languages
 
 ## Milestone 3 — benchmark quality
 
