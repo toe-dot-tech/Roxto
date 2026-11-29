@@ -64,9 +64,19 @@ const insertChallenge = db.prepare(`
 const seed = db.transaction(() => {
   for (const challenge of seedChallenges) {
     insertChallenge.run({
-      ...challenge,
+      id: challenge.id,
+      title: challenge.title,
+      summary: challenge.summary,
+      description: challenge.description,
+      language: challenge.language,
+      difficulty: challenge.difficulty,
+      category: challenge.category,
+      estimatedMinutes: challenge.estimatedMinutes,
       tagsJson: JSON.stringify(challenge.tags),
-      instructionsJson: JSON.stringify(challenge.instructions)
+      starterPath: challenge.starterPath,
+      cloneUrl: challenge.cloneUrl,
+      instructionsJson: JSON.stringify(challenge.instructions),
+      createdAt: challenge.createdAt
     });
   }
 });
