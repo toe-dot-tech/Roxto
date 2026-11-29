@@ -44,3 +44,12 @@ def test_duplicate_ids_are_rejected():
 def test_invalid_weight_is_rejected():
     with pytest.raises(ValueError, match="invalid weight"):
         calculate_score([CheckResult("bad", 0, True, "passed")])
+
+
+def test_fractional_check_scores_are_weighted():
+    result = calculate_score([
+        CheckResult("partial", 2, False, "failed", 0.5),
+        CheckResult("complete", 2, True, "passed", 1.0),
+    ])
+    assert result.score == 75
+    assert result.accepted is False
