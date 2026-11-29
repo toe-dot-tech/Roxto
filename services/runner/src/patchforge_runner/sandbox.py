@@ -130,7 +130,7 @@ def _docker_command(
         "--env", "PYTHONPATH=/workspace/services/evaluator/src",
         "--env", "PYTHONDONTWRITEBYTECODE=1",
         profile.image,
-        "python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "/verifier",
+        "-m", "pytest", "-q", "-p", "no:cacheprovider", "/verifier",
     ]
 
 
