@@ -23,13 +23,39 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def resolve_inventory_path(root: Path, raw_path: str) -> Path:
+    """Resolve an inventory path without allowing traversal or symlink escapes."""
+    if not isinstance(raw_path, str) or not raw_path:
+        raise ValueError("inventory paths must be non-empty strings")
+    relative = Path(raw_path)
+    if relative.is_absolute() or any(part in {".", ".."} for part in relative.parts):
+        raise ValueError(f"unsafe inventory path: {raw_path}")
+
+    repository = root.resolve()
+    candidate = repository / relative
+    current = repository
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"symlink inventory paths are not allowed: {raw_path}")
+
+    try:
+        candidate.resolve().relative_to(repository)
+    except ValueError as exc:
+        raise ValueError(f"inventory path escapes repository: {raw_path}") from exc
+    return candidate
+
+
 def classify_inventory(
     files: list[dict[str, Any]],
     review: dict[str, dict[str, Any]],
     hashes: dict[str, str],
     cutoff: date,
 ) -> dict[str, Any]:
-    known_paths = {item["path"] for item in files}
+    paths = [item["path"] for item in files]
+    if len(paths) != len(set(paths)):
+        raise ValueError("inventory contains duplicate paths")
+    known_paths = set(paths)
     unknown = sorted(set(review) - known_paths)
     if unknown:
         raise ValueError(f"Review contains paths absent from inventory: {', '.join(unknown)}")
@@ -74,7 +100,11 @@ def classify_inventory(
         else:
             # A manually included file with no qualifying historical first-add
             # date is retained as excluded-from-target evidence, not counted.
-            excluded.append({**record, "review_decision": "exclude", "review_evidence": "First-add date is after cutoff or unavailable: " + evidence})
+            excluded.append({
+                **record,
+                "review_decision": "exclude",
+                "review_evidence": "First-add date is after cutoff or unavailable: " + evidence,
+            })
 
     return {
         "cutoff_date": cutoff.isoformat(),
@@ -111,19 +141,22 @@ def main() -> int:
         parser.error("provide exactly one of --review or --write-template")
 
     inventory = json.loads(args.inventory.read_text(encoding="utf-8"))
+    if not isinstance(inventory, dict):
+        parser.error("inventory JSON must be an object")
     files = inventory.get("files")
-    if not isinstance(files, list):
-        parser.error("inventory JSON must contain a files array")
+    if not isinstance(files, list) or not all(isinstance(item, dict) and isinstance(item.get("path"), str) for item in files):
+        parser.error("inventory JSON must contain a files array of objects with string paths")
 
     hashes: dict[str, str] = {}
     for item in files:
-        rel = Path(item["path"])
-        if rel.is_absolute() or ".." in rel.parts:
-            parser.error(f"unsafe inventory path: {item['path']}")
-        if not rel.is_file():
+        try:
+            path = resolve_inventory_path(Path.cwd(), item["path"])
+        except ValueError as exc:
+            parser.error(str(exc))
+        if not path.is_file():
             hashes[item["path"]] = ""
         else:
-            hashes[item["path"]] = sha256_file(rel)
+            hashes[item["path"]] = sha256_file(path)
 
     if args.write_template:
         template = {
@@ -139,6 +172,8 @@ def main() -> int:
         return 0
 
     review = json.loads(args.review.read_text(encoding="utf-8"))
+    if not isinstance(review, dict) or not all(isinstance(value, dict) for value in review.values()):
+        parser.error("review JSON must be an object mapping paths to decision objects")
     report = classify_inventory(files, review, hashes, date.fromisoformat(args.cutoff))
     report["target_range"] = [args.min, args.max]
     report["target_met"] = args.min <= report["qualifying_original_files"] <= args.max
